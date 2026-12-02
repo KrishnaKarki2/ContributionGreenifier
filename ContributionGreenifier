@@ -1,0 +1,64 @@
+(() => {
+  const cells = [...document.querySelectorAll('.ContributionCalendar-day')];
+  if (!cells.length) return alert('No contribution graph found. Open a profile page.');
+
+  const color = l => {
+    const c = cells[0].cloneNode();
+    c.dataset.level = l;
+    cells[0].parentNode.appendChild(c);
+    const bg = getComputedStyle(c).backgroundColor;
+    c.remove();
+    return bg;
+  };
+
+  let level = 4, painting = false;
+
+  const bar = document.createElement('div');
+  bar.style.cssText =
+    'position:fixed;top:12px;right:12px;z-index:99999;background:#fff;color:#000;' +
+    'border:1px solid #888;border-radius:8px;padding:8px;display:flex;gap:6px;' +
+    'align-items:center;font:12px sans-serif;box-shadow:0 2px 8px #0004';
+  bar.append('Shade:');
+
+  const sw = [];
+  const select = l => {
+    level = l;
+    sw.forEach((s, i) => (s.style.outline = i === l ? '2px solid #0969da' : '1px solid #888'));
+  };
+  for (let l = 0; l <= 4; l++) {
+    const s = document.createElement('div');
+    s.style.cssText = `width:20px;height:20px;border-radius:3px;cursor:pointer;background:${color(l)}`;
+    s.onclick = () => select(l);
+    sw.push(s);
+    bar.append(s);
+  }
+  select(4);
+
+  const close = document.createElement('button');
+  close.textContent = 'Done';
+  close.onclick = () => {
+    bar.remove();
+    document.removeEventListener('mousedown', down, true);
+    document.removeEventListener('mouseup', up, true);
+    document.removeEventListener('mouseover', over, true);
+  };
+  bar.append(close);
+  document.body.append(bar);
+
+  const paint = e => {
+    const c = e.target.closest?.('.ContributionCalendar-day');
+    if (c) c.dataset.level = level;
+  };
+  const down = e => {
+    if (bar.contains(e.target)) return;
+    painting = true;
+    paint(e);
+    if (e.target.closest?.('.ContributionCalendar-day')) e.preventDefault();
+  };
+  const up = () => (painting = false);
+  const over = e => painting && paint(e);
+
+  document.addEventListener('mousedown', down, true);
+  document.addEventListener('mouseup', up, true);
+  document.addEventListener('mouseover', over, true);
+})(); 
